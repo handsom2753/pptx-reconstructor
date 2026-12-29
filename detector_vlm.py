@@ -67,13 +67,15 @@ class VLMConfig:
     model: str = "gpt-4o-mini"
     api_key: str = ""
     base_url: str = ""
-    timeout_sec: float = 60.0
+    timeout_sec: float = 300.0
     max_retries: int = 2
 
 
 def _encode_image_b64(image: Image.Image) -> str:
+    img = image.convert("RGB")
+    img.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
-    image.convert("RGB").save(buf, format="PNG")
+    img.save(buf, format="PNG")
     return base64.b64encode(buf.getvalue()).decode("utf-8")
 
 

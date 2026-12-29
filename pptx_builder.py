@@ -44,15 +44,17 @@ def _hex_to_rgb(hex_str: str) -> RGBColor:
 
 def _apply_text_style(tf, text: str, style: TextStyle, fallback_font: str) -> None:
     tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.alignment = _ALIGN_MAP.get(style.align, PP_ALIGN.LEFT)
-    run = p.add_run()
-    run.text = text
-    run.font.name = style.font_name or fallback_font
-    run.font.size = Pt(style.font_size_pt)
-    run.font.bold = style.bold
-    run.font.italic = style.italic
-    run.font.color.rgb = _hex_to_rgb(style.color_hex)
+    lines = text.splitlines() or [text]
+    for i, line in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = _ALIGN_MAP.get(style.align, PP_ALIGN.LEFT)
+        run = p.add_run()
+        run.text = line
+        run.font.name = style.font_name or fallback_font
+        run.font.size = Pt(style.font_size_pt)
+        run.font.bold = style.bold
+        run.font.italic = style.italic
+        run.font.color.rgb = _hex_to_rgb(style.color_hex)
 
 
 def build_pptx_from_schemas(
