@@ -113,6 +113,36 @@ def _call_openai_compatible(cfg: VLMConfig, b64_img: str, slide_index: int) -> s
         return data["choices"][0]["message"]["content"]
 
 
+def _call_ollama_native(cfg: VLMConfig, b64_img: str, slide_index: int) -> str:
+    base = cfg.base_url.rstrip("/") if cfg.base_url else "http://localhost:11434"
+    if base.endswith("/v1"):
+        base = base[:-3]
+    endpoint = f"{base}/api/chat"
+    payload = {
+        "model": cfg.model,
+        "stream": False,
+        "format": "json",
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {
+                "role": "user",
+                "content": f"Reconstruct slide_index={slide_index} into JSON.",
+                "images": [b64_img],
+            },
+        ],
+        "options": {"temperature": 0.1},
+    }
+    with httpx.Client(timeout=cfg.timeout_sec) as client:
+        resp = client.post(endpoint, json=payload)
+        if resp.status_code == 404:
+            raise RuntimeError(
+                f"Ollama 404 Not Found ({endpoint}): 모델 '{cfg.model}'이 설치되어 있는지 확인하세요 (예: ollama pull {cfg.model})."
+            )
+        resp.raise_for_status()
+        data = resp.json()
+        return data["message"]["content"]
+
+
 def _call_gemini(cfg: VLMConfig, b64_img: str, slide_index: int) -> str:
     model = cfg.model or "gemini-2.0-flash"
     endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={cfg.api_key}"
@@ -175,9 +205,9 @@ def detect_slide_vlm(
 
     for _attempt in range(config.max_retries + 1):
         try:
-            if config.provider in ("openai", "local", "ollama"):
-                if config.provider == "ollama" and not config.base_url:
-                    config.base_url = "http://localhost:11434/v1"
+            if config.provider == "ollama":
+                raw = _call_ollama_native(config, b64_img, slide_index)
+            elif config.provider in ("openai", "local"):
                 raw = _call_openai_compatible(config, b64_img, slide_index)
             elif config.provider == "gemini":
                 raw = _call_gemini(config, b64_img, slide_index)
