@@ -214,8 +214,8 @@ class MainWindow(QMainWindow):
             "하이브리드(복잡한 슬라이드만 VLM)",
         ])
         self.cmb_provider = QComboBox()
-        self.cmb_provider.addItems(["openai", "gemini", "anthropic", "local"])
-        self.txt_model = QLineEdit("gpt-4o-mini")
+        self.cmb_provider.addItems(["ollama", "openai", "gemini", "anthropic", "local"])
+        self.txt_model = QLineEdit("llama3.2-vision")
         form1.addRow("변환 모드:", self.cmb_mode)
         form1.addRow("VLM 제공자:", self.cmb_provider)
         form1.addRow("모델명:", self.txt_model)
@@ -290,7 +290,7 @@ class MainWindow(QMainWindow):
         self.btn_add_files.clicked.connect(self._on_add_files)
         self.btn_add_folder.clicked.connect(self._on_add_folder)
         self.btn_save_key.clicked.connect(self._save_key)
-        self.cmb_provider.currentTextChanged.connect(self._load_saved_key)
+        self.cmb_provider.currentTextChanged.connect(self._on_provider_changed)
         self.btn_convert.clicked.connect(self._on_convert)
         self.btn_retry.clicked.connect(self._on_retry_failed)
         self.list_slides.currentRowChanged.connect(self._on_slide_selected)
@@ -298,6 +298,14 @@ class MainWindow(QMainWindow):
 
     def _log(self, msg: str) -> None:
         self.txt_log.appendPlainText(msg)
+
+    def _on_provider_changed(self, prov: str) -> None:
+        if prov == "ollama":
+            if not self.txt_base_url.text().strip():
+                self.txt_base_url.setText("http://localhost:11434/v1")
+            if self.txt_model.text().strip() in ("", "gpt-4o-mini"):
+                self.txt_model.setText("llama3.2-vision")
+        self._load_saved_key()
 
     def _load_saved_key(self) -> None:
         prov = self.cmb_provider.currentText()

@@ -175,7 +175,9 @@ def detect_slide_vlm(
 
     for _attempt in range(config.max_retries + 1):
         try:
-            if config.provider in ("openai", "local"):
+            if config.provider in ("openai", "local", "ollama"):
+                if config.provider == "ollama" and not config.base_url:
+                    config.base_url = "http://localhost:11434/v1"
                 raw = _call_openai_compatible(config, b64_img, slide_index)
             elif config.provider == "gemini":
                 raw = _call_gemini(config, b64_img, slide_index)
