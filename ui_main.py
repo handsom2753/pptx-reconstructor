@@ -215,10 +215,19 @@ class MainWindow(QMainWindow):
         ])
         self.cmb_provider = QComboBox()
         self.cmb_provider.addItems(["ollama", "openai", "gemini", "anthropic", "local"])
-        self.txt_model = QLineEdit("llama3.2-vision")
+        self.cmb_model = QComboBox()
+        self.cmb_model.setEditable(True)
+        self.cmb_model.addItems([
+            "qwen2.5vl:7b",
+            "llama3.2-vision",
+            "gemma3:4b",
+            "gpt-4o-mini",
+            "gemini-2.0-flash",
+            "claude-3-5-sonnet-latest",
+        ])
         form1.addRow("변환 모드:", self.cmb_mode)
         form1.addRow("VLM 제공자:", self.cmb_provider)
-        form1.addRow("모델명:", self.txt_model)
+        form1.addRow("모델명:", self.cmb_model)
 
         form2 = QFormLayout()
         self.txt_api_key = QLineEdit()
@@ -303,8 +312,8 @@ class MainWindow(QMainWindow):
         if prov == "ollama":
             if not self.txt_base_url.text().strip():
                 self.txt_base_url.setText("http://localhost:11434/v1")
-            if self.txt_model.text().strip() in ("", "gpt-4o-mini"):
-                self.txt_model.setText("llama3.2-vision")
+            if self.cmb_model.currentText().strip() in ("", "gpt-4o-mini"):
+                self.cmb_model.setCurrentText("qwen2.5vl:7b")
         self._load_saved_key()
 
     def _load_saved_key(self) -> None:
@@ -371,7 +380,7 @@ class MainWindow(QMainWindow):
     def _start_worker(self, out_path: Path, only_indices: Optional[List[int]]) -> None:
         vlm_cfg = VLMConfig(
             provider=self.cmb_provider.currentText(),
-            model=self.txt_model.text().strip(),
+            model=self.cmb_model.currentText().strip(),
             api_key=self.txt_api_key.text().strip(),
             base_url=self.txt_base_url.text().strip(),
         )
