@@ -105,7 +105,10 @@ def detect_slide_cv(
     lines = cv2.HoughLinesP(edges, 1, np.pi / 180, threshold=80, minLineLength=max(30, W // 15), maxLineGap=10)
     if lines is not None:
         for i, line in enumerate(lines[:30]):
-            x1, y1, x2, y2 = line[0]
+            coords = np.asarray(line).reshape(-1)
+            if coords.size < 4:
+                continue
+            x1, y1, x2, y2 = int(coords[0]), int(coords[1]), int(coords[2]), int(coords[3])
             connectors.append(
                 ConnectorElement(
                     id=f"cv_conn_{i}",
