@@ -57,6 +57,11 @@ class ShapeElement(BaseModel):
     text_style: TextStyle = Field(default_factory=TextStyle)
     z_order: int = 0
 
+    @field_validator("text_style", mode="before")
+    @classmethod
+    def default_text_style_if_none(cls, v):
+        return TextStyle() if v is None else v
+
 
 class ConnectorElement(BaseModel):
     id: str
@@ -77,6 +82,11 @@ class TableCell(BaseModel):
     text: str = ""
     fill_color_hex: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     text_style: TextStyle = Field(default_factory=TextStyle)
+
+    @field_validator("text_style", mode="before")
+    @classmethod
+    def default_cell_text_style_if_none(cls, v):
+        return TextStyle() if v is None else v
 
 
 class TableElement(BaseModel):
